@@ -25,6 +25,14 @@ def init_db() -> None:
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS senders (
+                sender              TEXT    PRIMARY KEY,
+                last_summarized_at  INTEGER
+            )
+            """
+        )
 
 
 def save_message(sender: str, text: str, received_at: int) -> None:
@@ -48,3 +56,26 @@ def get_messages_for_sender(sender: str, since: int | None = None) -> list[dict]
                 (sender, since),
             ).fetchall()
     return [dict(row) for row in rows]
+
+
+def get_last_summarized_at(sender: str) -> int | None:
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT last_summarized_at FROM senders WHERE sender = ?",
+            (sender,),
+        ).fetchone()
+    if row is None:
+        return None
+    return row["last_summarized_at"]
+
+
+def mark_summarized(sender: str, at: int) -> None:
+    with _connect() as conn:
+        conn.execute(
+            """
+            INSERT INTO senders (sender, last_summarized_at)
+            VALUES (?, ?)
+            ON CONFLICT(sender) DO UPDATE SET last_summarized_at = excluded.last_summarized_at
+            """,
+            (sender, at),
+        )

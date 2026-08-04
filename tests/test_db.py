@@ -1,4 +1,5 @@
 import os
+import sqlite3
 
 import pytest
 
@@ -21,9 +22,16 @@ def isolated_db(tmp_path):
 
 def test_init_db_creates_table():
     db_module.init_db()
-    import sqlite3
     conn = sqlite3.connect(settings.DATABASE_PATH)
     cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='messages'")
+    assert cursor.fetchone() is not None
+    conn.close()
+
+
+def test_init_db_creates_senders_table():
+    db_module.init_db()
+    conn = sqlite3.connect(settings.DATABASE_PATH)
+    cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='senders'")
     assert cursor.fetchone() is not None
     conn.close()
 
@@ -55,3 +63,19 @@ def test_get_messages_unknown_sender_returns_empty():
     db_module.init_db()
     rows = db_module.get_messages_for_sender("99999999999")
     assert rows == []
+
+
+def test_get_last_summarized_at_unknown_sender_returns_none():
+    db_module.init_db()
+    result = db_module.get_last_summarized_at("99999999999")
+    assert result is None
+
+
+def test_mark_summarized_upserts_correctly():
+    db_module.init_db()
+
+    db_module.mark_summarized("15551234567", 1700000500)
+    assert db_module.get_last_summarized_at("15551234567") == 1700000500
+
+    db_module.mark_summarized("15551234567", 1700001000)
+    assert db_module.get_last_summarized_at("15551234567") == 1700001000

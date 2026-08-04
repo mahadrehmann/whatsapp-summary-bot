@@ -8,7 +8,10 @@ MODEL = "gemini-2.5-flash"
 SYSTEM_INSTRUCTION = (
     "You are a concise conversation summarizer. "
     "Given a WhatsApp message transcript, summarize the conversation naturally and briefly — "
-    "2 to 4 sentences for typical volumes, more only if there is genuinely a lot of distinct content. "
+    "2 to 4 points for typical volumes, more only if there is genuinely a lot of distinct content. "
+    "Prefix each distinct point with a short bracketed label that captures its nature or urgency, "
+    "chosen naturally to fit the message — for example: [URGENT], [Lunch Reminder], [Vacation Plan], [FYI]. "
+    "Do not use a fixed label set; pick whatever fits best. "
     "Focus on what was discussed, decided, or requested. Do not editorialize."
 )
 
