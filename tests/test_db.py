@@ -5,7 +5,7 @@ import pytest
 os.environ.setdefault("WHATSAPP_TOKEN", "test-token")
 os.environ.setdefault("WHATSAPP_PHONE_NUMBER_ID", "123456")
 os.environ.setdefault("WHATSAPP_VERIFY_TOKEN", "test-verify-token")
-os.environ.setdefault("ANTHROPIC_API_KEY", "test-anthropic-key")
+os.environ.setdefault("GEMINI_API_KEY", "test-gemini-key")
 
 import app.db as db_module
 from app.config import settings
