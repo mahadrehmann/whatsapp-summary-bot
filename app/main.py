@@ -1,13 +1,22 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Query, Request, Response
 
 from app.config import settings
+from app.db import init_db, save_message
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/")
@@ -47,5 +56,6 @@ async def receive_webhook(request: Request):
                         timestamp,
                         text,
                     )
+                    save_message(sender, text, int(timestamp))
 
     return {"status": "ok"}
